@@ -26,7 +26,37 @@ Open **http://localhost:3100/** on this Mac.
 
 If your keyboard's firmware already types another layout, such as free-range, also choose that layout in the typing page's settings.
 
-**From another computer** on your home network, open the second address, such as `http://marge.local:3100/`. Each computer keeps its own typing progress, and you choose the keyboard again there. On this Mac, always use `localhost`: another address starts the progress again.
+## Type on another computer
+
+By default, you can open both pages only on the Mac that runs them. To use another computer, run Tailscale on both computers.
+
+There is no login. Anyone who can open the pages can send lessons and change keyboard settings. In Tailscale, allow only computers you trust to connect to ports 3100 and 8000 on this Mac. You do not need to share port 3101.
+
+On the Mac, run `tailscale serve status`. If Terminal cannot find `tailscale`, use `/Applications/Tailscale.app/Contents/MacOS/Tailscale` in its place in each command.
+
+If the list includes port 3100 or 8000, stop here so you do not change what is already shared. Otherwise, run these commands once.
+
+```sh
+tailscale serve --bg --tcp=3100 tcp://127.0.0.1:3100
+tailscale serve --bg --tcp=8000 tcp://127.0.0.1:8000
+tailscale ip -4
+```
+
+On the other computer, open `http://ADDRESS:3100/`. Replace `ADDRESS` with the number the last command printed. The Mac's Tailscale name does not work here. Click **analysis** and check that the address still has the same number, followed by `:8000/analysis`. Press `t` to return to the typing page.
+
+Your browser keeps separate progress for each address. On the Mac, keep using `localhost`. At a new address, choose your keyboard again. The analysis page shows the lessons recorded at all addresses.
+
+### Stop sharing
+
+On the Mac, run the following commands for the two pages you shared. Check that neither port appears in the last command's output. Both pages still work on the Mac.
+
+```sh
+tailscale serve --bg --tcp=3100 off
+tailscale serve --bg --tcp=8000 off
+tailscale serve status
+```
+
+Stopping sharing does not restore the old home network addresses. See [how to return to the previous version](#return-to-the-previous-version) if you need them.
 
 ## See your progress
 
@@ -52,6 +82,12 @@ Your lessons and keyboards are backed up every day and at each update.
 ## Development
 
 Everything below is for working on the code. Here the two apps are keybr (in `keybr/`) and typokiller (the rest).
+
+### Return to the previous version
+
+Before updating, run `typokiller-service status` and save the commit ID after `Code:`. To restore direct access from the home network, first [stop sharing](#stop-sharing) the pages in Tailscale. Then run `typokiller-service update` followed by the saved ID of a version that allowed direct access. For example, `typokiller-service update a498b1d` installs the version just before this change. It restarts both apps and keeps the databases in place.
+
+**This opens both apps to other devices on the home network without a login.** The older typing page can also send the other computer to its own `localhost`. See [ADR 0007](docs/adr/0007-local-recording-access.md) for the reasons for the change.
 
 ### What runs where
 

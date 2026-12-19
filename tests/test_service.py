@@ -60,11 +60,10 @@ def tools(monkeypatch) -> dict[str, str]:
 
 @pytest.fixture
 def fake(home, tools, monkeypatch) -> FakeRun:
-    """This Mac is named marge, node is version 24, launchd unloads an agent at once, and both
+    """Node is version 24, launchd unloads an agent at once, and both
     servers answer at once."""
     fake = FakeRun(
         {
-            ("scutil", "--get", "LocalHostName"): (0, "marge\n"),
             ("node", "--version"): (0, "v24.22.0\n"),
             ("launchctl", "print"): (113, "Could not find service"),
         }
@@ -105,14 +104,14 @@ def test_install_clones_builds_and_tests_then_starts_both_apps(home, fake, capsy
         ("env", "DATABASE_CLIENT=sqlite", "npm", "test"),
         ("launchctl", "bootstrap", f"gui/{os.getuid()}", str(home / "Library/LaunchAgents/local.keybr.plist")),
         ("launchctl", "bootstrap", f"gui/{os.getuid()}", str(home / "Library/LaunchAgents/local.typokiller.plist")),
-        ("scutil", "--get", "LocalHostName"),
     ]
     assert fake.folders[("uv", "run", "pytest", "-q")] == str(clone)
     assert fake.folders[("npm", "ci")] == str(clone / "keybr")
     assert (home / ".local/bin/typokiller-service").readlink() == clone / ".venv/bin/typokiller-service"
     out = capsys.readouterr().out
     assert "downloads about 490 MB and takes about 3 minutes" in out
-    assert "http://localhost:3100/ on this Mac, and at http://marge.local:3100/ on other computers" in out
+    assert "http://localhost:3100/" in out
+    assert "http://localhost:8000/analysis" in out
 
 
 def test_install_writes_the_settings_of_keybr_and_the_plists_of_both(home, fake):
@@ -212,7 +211,7 @@ def test_update_fetches_backs_up_both_databases_then_restarts_keybr_then_typokil
             assert copy.execute("SELECT x FROM t").fetchall() == [("now",)]
     assert fake.launchctl() == [("bootout", "local.keybr"), ("bootout", "local.typokiller"), ("bootstrap", "local.keybr"), ("bootstrap", "local.typokiller")]
     assert f"APPLICATION_REVISION={NEW}" in (home / ".local/share/keybr/data/.env").read_text()
-    assert "http://marge.local:3100/" in capsys.readouterr().out
+    assert "http://localhost:3100/" in capsys.readouterr().out
 
 
 def test_stop_waits_until_launchd_has_unloaded_both_agents(fake, monkeypatch):
@@ -264,7 +263,7 @@ def test_status_shows_each_app_then_the_code_addresses_data_and_newest_backups(h
         "keybr: running, process 4321.",
         "typokiller: not running.",
         "Code: aaaaaaa Add a thing (GitHub has 3 newer commits)",
-        "The typing page is at http://localhost:3100/ on this Mac, and at http://marge.local:3100/ on other computers.",
+        "On this Mac, open http://localhost:3100/ to type or http://localhost:8000/analysis to see your progress.",
         f"Data: {home}/.local/share/typokiller/data and {home}/.local/share/keybr/data",
         "Newest backup of typokiller.db: none",
         "Newest backup of recordings.sqlite: recordings-2026-11-01-120000.sqlite",

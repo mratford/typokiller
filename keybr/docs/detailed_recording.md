@@ -26,30 +26,27 @@ Disabled batch routes return 404 and never open the recording database.
 
 ## Opening keybr from another computer
 
-In recording mode, both servers (`SERVER_PORT` and `SERVER_PORT_WS`) listen on
-all network interfaces, so another computer on the local network can open the
-practice page, for example as `http://marge.local:3000/`. The server accepts a
-request only when its `Host` header (with or without the port) is:
+In recording mode, both servers (`SERVER_PORT` and `SERVER_PORT_WS`) listen
+only on `127.0.0.1`. The installed service uses ports 3100 and 3101.
+To type on another computer, follow the
+[Tailscale instructions](../../README.md#type-on-another-computer).
+There is no login. Allow only computers you trust to send recordings.
 
-- `localhost`,
-- an IPv4 address, such as `192.168.1.20`,
-- an IPv6 address in brackets, such as `[::1]`,
-- or a name that ends in `.local`, such as `marge.local`.
+The server checks the `Host` header, with or without a port. It accepts
+`localhost`, an IPv4 address, an IPv6 address in brackets or a name ending
+in `.local`. This lets a proxy on the Mac pass an existing `.local` name.
+It does not let another computer connect directly to the Mac's home
+network address.
 
-Any other `Host`, and a request with no `Host`, gets an empty 403 response.
-A web page that uses DNS rebinding (a domain name of its own that points to
-this computer) sends that domain name as the `Host`. A domain name on the
-internet is not an IP address and does not end in `.local`, so the rule refuses
-that page. typokiller uses the same rule. A proxy in
-front of keybr must forward a `Host` that this rule accepts.
+A missing or unexpected `Host` gets an empty 403 response. This blocks
+DNS rebinding when a website points its own domain name at this computer.
+The browser still sends the website's domain name as `Host`. typokiller
+uses the same rule. In recording mode, keybr keeps the address the browser
+used so the page does not redirect to the other computer's `localhost`.
 
-Nothing else protects the recordings: any computer on the local network can
-send records. There is no login.
-
-keybr keeps its own typing progress in the browser, separately for each address.
-So each computer has its own keybr progress, and on one computer `localhost`
-and `marge.local` are two separate progresses. All records go into the one
-recording database, so typokiller's analysis page shows them together.
+Each browser keeps separate progress for `localhost` and the Mac's
+Tailscale address. All recordings go into one database, so typokiller
+shows them together on the analysis page.
 
 The page is plain HTTP, which is not a secure context when it is not opened as
 `localhost`. Browsers give `crypto.randomUUID()` and Web Locks only to a secure
@@ -82,12 +79,12 @@ layout added in typokiller appears after you reload the practice page. Without
 `TYPOKILLER_URL`, keybr does not ask typokiller, and the keyboards are the ones
 imported before.
 
-With `TYPOKILLER_URL`, the config also has `analysisUrl`, the address of
-typokiller's `/analysis` page. The practice page shows a link "analysis" next to
-the keyboard chooser, which opens that page in the same tab. The link has the
-host name from the browser's address and the port of `TYPOKILLER_URL`, so it
-also works from another computer: on `http://marge.local:3000/` it is
-`http://marge.local:8000/analysis`. Without `TYPOKILLER_URL` there is no link.
+With `TYPOKILLER_URL`, the config also has `analysisUrl`. The practice
+page shows an "analysis" link next to the keyboard chooser. The link
+opens `/analysis` in the same tab. It uses the address the browser opened
+and the port from `TYPOKILLER_URL`. For example, when the typing page
+uses the Mac's Tailscale address on port 3100, the analysis page uses
+that address on port 8000. Without `TYPOKILLER_URL` there is no link.
 
 The import validates the whole export first and then writes it in one
 transaction, so an invalid or failed import changes nothing. Importing the same

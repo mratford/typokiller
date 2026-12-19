@@ -136,10 +136,9 @@ export class RecordingRuntime {
       this.update({ status: "Starting" });
       if (!globalThis.indexedDB)
         throw new Error("Recording requires IndexedDB");
-      // Web Locks tell a live tab from a closed one. Browsers give them only
-      // to a secure context, so a page opened from another computer, such as
-      // http://marge.local:3000, has none. Then the Attempts of closed tabs
-      // are not marked interrupted.
+      // Browsers can disable Web Locks over HTTP on another computer.
+      // Without locks we cannot tell which tabs closed, so we leave their
+      // Attempts open.
       const { locks } = navigator as { locks?: LockManager };
       // Acquire ownership before exposing the sink. The lock survives React unmounts.
       if (locks) {

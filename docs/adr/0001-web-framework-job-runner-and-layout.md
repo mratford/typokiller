@@ -14,7 +14,7 @@ Background work (Lesson generation, git clones, the Gutenberg catalogue refresh)
 
 ## Project layout
 
-- `pyproject.toml`, managed with `uv`. `uv run typokiller` starts the server on port 8000 on all interfaces.
+- `pyproject.toml`, managed with `uv`. `uv run typokiller` starts the server on `127.0.0.1:8000`. [ADR 0007](0007-local-recording-access.md) replaces the original decision to listen on all interfaces.
 - `src/typokiller/app.py`: the schema, the API, the static file mount, the downloads from gutenberg.org with the catalogue refresh, and the git clones.
 - `src/typokiller/keymap.py`: reads the QMK settings and the Letter layout from a `.vil` and a `vial.json`, and finds which keys of a `.vil` type each character.
 - `src/typokiller/sources.py`: the `ascii-v1` normaliser, splitting a Gutenberg book or a code file into Passages, searching the Gutenberg catalogue, and running git (`git`) for code repos and the symbol docs.

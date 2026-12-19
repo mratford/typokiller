@@ -189,8 +189,7 @@ def backups(db: Path) -> list[Path]:
 
 
 def addresses() -> str:
-    name = must("scutil", "--get", "LocalHostName")
-    return f"The typing page is at http://localhost:{KEYBR_PORT}/ on this Mac, and at http://{name}.local:{KEYBR_PORT}/ on other computers."
+    return f"On this Mac, open http://localhost:{KEYBR_PORT}/ to type or http://localhost:{TYPOKILLER_PORT}/analysis to see your progress."
 
 
 def wait_for_servers():

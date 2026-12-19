@@ -512,7 +512,7 @@ def test_the_vil_and_vial_texts_are_exported_exactly_as_stored(exporting):
 
 @pytest.mark.parametrize(("host", "expected"), [
     ("localhost:8000", "http://localhost:3100/"),
-    ("marge.local:8000", "http://marge.local:3100/"),
+    ("192.0.2.10:8000", "http://192.0.2.10:3100/"),
     ("[::1]:8000", "http://[::1]:3100/"),
 ])
 def test_the_typing_page_is_keybr_on_the_computer_that_the_browser_asked(client, host, expected):
@@ -555,6 +555,16 @@ def test_the_server_backs_up_each_database_now_unless_its_newest_backup_is_recen
     assert slept == [24 * 60 * 60]
     assert len(list((tmp_path / "typokiller/backups").iterdir())) == 1
     assert len(list((tmp_path / "keybr/backups").iterdir())) == 2
+
+
+def test_analysis_server_listens_only_on_loopback(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(typokiller_app, "options", lambda: options(["--no-access-log"]))
+    monkeypatch.setattr(typokiller_app.threading.Thread, "start", lambda self: None)
+    calls = []
+    monkeypatch.setattr(typokiller_app.uvicorn, "run", lambda app, **kwargs: calls.append(kwargs))
+    typokiller_app.main()
+    assert calls == [{"host": "127.0.0.1", "port": 8000, "access_log": False}]
 
 
 def test_the_options_give_the_port_whether_the_access_log_is_on_and_the_recordings(tmp_path, monkeypatch):

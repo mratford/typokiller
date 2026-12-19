@@ -3,11 +3,25 @@ import { Application } from "@fastr/core";
 import { Cookie } from "@fastr/headers";
 import { load } from "cheerio";
 import { deepEqual, equal } from "rich-assert";
-import { kMain } from "../module.ts";
+import { ApplicationModule, kMain } from "../module.ts";
 import { TestContext } from "../test/context.ts";
 import { startApp } from "../test/request.ts";
 
 const context = new TestContext();
+
+test("only recording mode keeps the address the browser used", async (t) => {
+  t.mock.property(process, "env", { ...process.env });
+  for (const enabled of [true, false]) {
+    process.env.DETAILED_RECORDING = String(enabled);
+    const app = context.createChild().load(new ApplicationModule());
+    const request = startApp(app.get(Application, kMain));
+    const response = await request
+      .GET("/")
+      .header("Host", "192.0.2.10:3100")
+      .send();
+    equal(response.status, enabled ? 200 : 301);
+  }
+});
 
 for (const path of [
   "/",

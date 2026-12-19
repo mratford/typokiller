@@ -313,4 +313,4 @@ def main():
     opts = options()
     app = create_app(Path("typokiller.db"), Path("typokiller.toml"), opts.recordings, keybr_port(Path(".env")))
     threading.Thread(target=back_up_daily, args=([Path("typokiller.db"), opts.recordings],), daemon=True).start()
-    uvicorn.run(app, host="0.0.0.0", port=opts.port, access_log=opts.access_log)
+    uvicorn.run(app, host="127.0.0.1", port=opts.port, access_log=opts.access_log)
