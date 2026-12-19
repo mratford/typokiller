@@ -26,10 +26,10 @@ Disabled batch routes return 404 and never open the recording database.
 
 ## Opening keybr from another computer
 
-In recording mode, both servers (`SERVER_PORT` and `SERVER_PORT_WS`) listen on
-all network interfaces, so another computer on the local network can open the
-practice page, for example as `http://marge.local:3000/`. The server accepts a
-request only when its `Host` header (with or without the port) is:
+In recording mode, both servers (`SERVER_PORT` and `SERVER_PORT_WS`) listen
+only on `127.0.0.1`. For remote use, forward the practice and analysis
+ports over a private network as described in the top-level README.
+The server accepts a request only when its `Host` header (with or without the port) is:
 
 - `localhost`,
 - an IPv4 address, such as `192.168.1.20`,
@@ -43,8 +43,8 @@ internet is not an IP address and does not end in `.local`, so the rule refuses
 that page. typokiller uses the same rule. A proxy in
 front of keybr must forward a `Host` that this rule accepts.
 
-Nothing else protects the recordings: any computer on the local network can
-send records. There is no login.
+There is no login. Any client with access to the forwarded port can send
+records. Restrict the forwarder to trusted devices.
 
 keybr keeps its own typing progress in the browser, separately for each address.
 So each computer has its own keybr progress, and on one computer `localhost`
@@ -86,8 +86,8 @@ With `TYPOKILLER_URL`, the config also has `analysisUrl`, the address of
 typokiller's `/analysis` page. The practice page shows a link "analysis" next to
 the keyboard chooser, which opens that page in the same tab. The link has the
 host name from the browser's address and the port of `TYPOKILLER_URL`, so it
-also works from another computer: on `http://marge.local:3000/` it is
-`http://marge.local:8000/analysis`. Without `TYPOKILLER_URL` there is no link.
+also works through a private forwarder. For example, `http://100.100.10.20:3100/`
+links to `http://100.100.10.20:8000/analysis`. Without `TYPOKILLER_URL` there is no link.
 
 The import validates the whole export first and then writes it in one
 transaction, so an invalid or failed import changes nothing. Importing the same

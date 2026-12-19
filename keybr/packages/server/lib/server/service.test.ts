@@ -14,6 +14,7 @@ const accepted = [
   "localhost",
   "localhost:3000",
   "127.0.0.1:3000",
+  "100.100.10.20:3100",
   "192.168.1.20",
   "192.168.1.20:3100",
   "[::1]",
@@ -34,7 +35,7 @@ const refused = [
   undefined,
 ];
 
-test("the server listens on all interfaces; in recording mode it refuses other Host values", (t) => {
+test("recording mode binds to loopback and checks Host", (t) => {
   t.mock.property(process, "env", { ...process.env });
   const previous = new Map(
     ["SIGINT", "SIGTERM"].map((signal) => [
@@ -57,7 +58,10 @@ test("the server listens on all interfaces; in recording mode it refuses other H
       app: new Application(new Container()),
       port: 3000,
     });
-    assert.deepEqual(listen.mock.calls[0].arguments, [3000]);
+    assert.deepEqual(
+      listen.mock.calls[0].arguments,
+      enabled ? [3000, "127.0.0.1"] : [3000],
+    );
     // The status and the body of an answer sent at once, or null. Without
     // recording, the Host is not checked.
     const answer = (host: string | undefined) => {

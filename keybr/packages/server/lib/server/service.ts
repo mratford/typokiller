@@ -53,7 +53,12 @@ export class Service {
       res.shouldKeepAlive = false;
       callback(req, res);
     });
-    this.#server.listen(port);
+    // The typing and multiplayer workers share this listener code.
+    if (recording) {
+      this.#server.listen(port, "127.0.0.1");
+    } else {
+      this.#server.listen(port);
+    }
     process.on("SIGINT", () => {
       this.stop();
     });

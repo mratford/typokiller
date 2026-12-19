@@ -26,7 +26,20 @@ Open **http://localhost:3100/** on this Mac.
 
 If your keyboard's firmware already types another layout, such as free-range, also choose that layout in the typing page's settings.
 
-**From another computer** on your home network, open the second address, such as `http://marge.local:3100/`. Each computer keeps its own typing progress, and you choose the keyboard again there. On this Mac, always use `localhost`: another address starts the progress again.
+**From another computer** the pages need a private connection. Both apps listen only on this Mac. A direct connection to its home network address will no longer work.
+
+If you use Tailscale, first restrict TCP ports 3100 and 8000 to trusted devices in your network policy. Anyone allowed to connect can submit lessons and change keyboard settings. There is no login. On the Mac running the apps, check that these ports are free in Tailscale Serve, then run the two forwarding commands once.
+
+```sh
+tailscale serve status
+tailscale serve --bg --tcp=3100 tcp://127.0.0.1:3100
+tailscale serve --bg --tcp=8000 tcp://127.0.0.1:8000
+tailscale ip -4
+```
+
+On the other computer open `http://100.100.10.20:3100/`, replacing the example IP with the address printed by the last command. Use the IP because the apps reject ordinary DNS names. The analysis link uses the same IP on port 8000. Leave multiplayer port 3101 local. To stop sharing, run `tailscale serve --tcp=3100 off` and `tailscale serve --tcp=8000 off`.
+
+Your browser keeps separate progress for each address. On this Mac keep using `localhost`. If you used another address elsewhere, choose your keyboard again at the new address. Your old progress stays with the old address.
 
 ## See your progress
 

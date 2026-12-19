@@ -9,6 +9,20 @@ import { startApp } from "../test/request.ts";
 
 const context = new TestContext();
 
+test("only recording mode keeps the address of the private forwarder", async (t) => {
+  t.mock.property(process, "env", { ...process.env });
+  const request = startApp(context.get(Application, kMain));
+  for (const enabled of [true, false]) {
+    process.env.DETAILED_RECORDING = String(enabled);
+    const response = await request
+      .GET("/")
+      .header("Host", "100.100.10.20:3100")
+      .send();
+    equal(response.status, enabled ? 200 : 301);
+    if (enabled) equal(response.headers.has("Location"), false);
+  }
+});
+
 for (const path of [
   "/",
   "/account",
