@@ -16,6 +16,7 @@ import {
   RecordingStore,
   RecordingValidationError,
 } from "@keybr/recording-store";
+import { recordingEnabled } from "../../recording.ts";
 
 @injectable({ singleton: true })
 @controller()
@@ -26,7 +27,7 @@ export class RecordingController {
   @http.GET("/_/recording/config")
   async config(ctx: Context) {
     ctx.response.headers.set("Cache-Control", "no-store");
-    if (!Env.getBoolean("DETAILED_RECORDING", false)) {
+    if (!recordingEnabled()) {
       ctx.response.body = { enabled: false };
       return;
     }
@@ -64,7 +65,7 @@ export class RecordingController {
     ctx: Context,
     @body.json(null, { maxLength: maxBatchBytes }) value: unknown,
   ) {
-    if (!Env.getBoolean("DETAILED_RECORDING", false)) throw new NotFoundError();
+    if (!recordingEnabled()) throw new NotFoundError();
     const store = this.#open();
     try {
       ctx.response.body = store.append(value);

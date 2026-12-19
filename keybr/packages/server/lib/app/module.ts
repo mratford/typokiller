@@ -6,10 +6,12 @@ import {
   type Module,
   provides,
 } from "@fastr/invert";
+import { CanonicalHandler } from "@fastr/middleware-canonical";
 import { compress } from "@fastr/middleware-compress";
 import { conditional } from "@fastr/middleware-conditional";
 import { SessionHandler } from "@fastr/middleware-session";
 import { staticFiles } from "@fastr/middleware-static-files";
+import { recordingEnabled } from "../recording.ts";
 import { ManifestModule } from "./assets.ts";
 import { AuthModule, loadUser } from "./auth/index.ts";
 import { cacheControl } from "./cachecontrol.ts";
@@ -22,7 +24,12 @@ export const kMain = Symbol();
 export const kGame = Symbol();
 
 export class ApplicationModule implements Module {
-  configure({ load }: Binder) {
+  configure({ bind, load }: Binder) {
+    if (recordingEnabled()) {
+      // Service checks Host. A redirect to localhost would send the browser
+      // to its own computer. Keep the configured URL for links and sign-in.
+      bind(CanonicalHandler).toValue(new CanonicalHandler("*"));
+    }
     load(new AuthModule());
     load(new MailModule());
     load(new ManifestModule());

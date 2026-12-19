@@ -15,9 +15,8 @@ import {
 } from "@keybr/textinput-events";
 
 /**
- * A new random (version 4) UUID. It is made with `crypto.getRandomValues()`,
- * because browsers give `crypto.randomUUID()` only to a secure context, and a
- * page opened from another computer as `http://marge.local:3000` is not one.
+ * Make a version 4 UUID with crypto.getRandomValues(). Browsers can
+ * disable crypto.randomUUID() over HTTP on another computer.
  */
 export function randomUuid(): string {
   const bytes = crypto.getRandomValues(new Uint8Array(16));

@@ -2,9 +2,9 @@ import { Server, ServerResponse } from "node:http";
 import { userInfo } from "node:os";
 import { type Application } from "@fastr/core";
 import { injectable } from "@fastr/invert";
-import { Env } from "@keybr/config";
 import { Logger } from "@keybr/logger";
 import { WebSocketServer } from "ws";
+import { recordingEnabled } from "../recording.ts";
 import { type Closer, createCloser } from "./closer.ts";
 
 const { pid } = process;
@@ -34,7 +34,7 @@ export class Service {
 
   start({ app, port }: { app: Application; port: number }) {
     const application = app.callback();
-    const recording = Env.getBoolean("DETAILED_RECORDING", false);
+    const recording = recordingEnabled();
     const callback: typeof application = (req, res) => {
       if (recording && !allowedHost.test(req.headers.host ?? "")) {
         res.statusCode = 403;
@@ -53,12 +53,8 @@ export class Service {
       res.shouldKeepAlive = false;
       callback(req, res);
     });
-    // The typing and multiplayer workers share this listener code.
-    if (recording) {
-      this.#server.listen(port, "127.0.0.1");
-    } else {
-      this.#server.listen(port);
-    }
+    // Recording needs no login. Keep both servers off the home network.
+    this.#server.listen(port, recording ? "127.0.0.1" : undefined);
     process.on("SIGINT", () => {
       this.stop();
     });

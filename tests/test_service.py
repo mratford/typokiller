@@ -110,7 +110,8 @@ def test_install_clones_builds_and_tests_then_starts_both_apps(home, fake, capsy
     assert (home / ".local/bin/typokiller-service").readlink() == clone / ".venv/bin/typokiller-service"
     out = capsys.readouterr().out
     assert "downloads about 490 MB and takes about 3 minutes" in out
-    assert "http://localhost:3100/" in out and ".local:" not in out
+    assert "http://localhost:3100/" in out
+    assert "http://localhost:8000/analysis" in out
 
 
 def test_install_writes_the_settings_of_keybr_and_the_plists_of_both(home, fake):

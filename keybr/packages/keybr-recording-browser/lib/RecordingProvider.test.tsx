@@ -109,8 +109,8 @@ test("the link to the analysis page has the host name of the page, and the port 
     "http://localhost:8000/analysis",
   );
   assert.equal(
-    withPageHost(url, "marge.local"),
-    "http://marge.local:8000/analysis",
+    withPageHost(url, "192.0.2.10"),
+    "http://192.0.2.10:8000/analysis",
   );
 });
 

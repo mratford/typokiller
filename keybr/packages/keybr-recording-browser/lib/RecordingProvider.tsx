@@ -210,9 +210,8 @@ export function layoutLabel(
 }
 
 /**
- * `url` with the host name of this page. The port of `url` stays. So the link to
- * typokiller works on the address that the browser used, for example
- * `marge.local` on another computer.
+ * Use the address the browser opened for the typing page. Keep the port
+ * of the analysis page so both links work through Tailscale.
  */
 export function withPageHost(
   url: string,

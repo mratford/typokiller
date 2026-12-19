@@ -512,8 +512,7 @@ def test_the_vil_and_vial_texts_are_exported_exactly_as_stored(exporting):
 
 @pytest.mark.parametrize(("host", "expected"), [
     ("localhost:8000", "http://localhost:3100/"),
-    ("marge.local:8000", "http://marge.local:3100/"),
-    ("100.100.10.20:8000", "http://100.100.10.20:3100/"),
+    ("192.0.2.10:8000", "http://192.0.2.10:3100/"),
     ("[::1]:8000", "http://[::1]:3100/"),
 ])
 def test_the_typing_page_is_keybr_on_the_computer_that_the_browser_asked(client, host, expected):

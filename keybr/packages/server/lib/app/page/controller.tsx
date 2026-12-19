@@ -1,9 +1,8 @@
 import { controller, http, pathParam, use } from "@fastr/controller";
-import { Context, type Middleware, type Next } from "@fastr/core";
+import { Context } from "@fastr/core";
 import { inject, injectable } from "@fastr/invert";
-import { canonical } from "@fastr/middleware-canonical";
+import { CanonicalHandler } from "@fastr/middleware-canonical";
 import { type RouterState } from "@fastr/middleware-router";
-import { Env } from "@keybr/config";
 import { defaultLocale, loadIntl, PreferredLocaleContext } from "@keybr/intl";
 import { Shell, View } from "@keybr/pages-server";
 import {
@@ -19,26 +18,8 @@ import { type AuthState } from "../auth/index.ts";
 import { localePattern, pIntl, preferredLocale } from "./intl.ts";
 
 @injectable()
-class PageAddress {
-  readonly #redirect: Middleware;
-
-  constructor(@inject("canonicalUrl") url: string) {
-    this.#redirect = canonical(url);
-  }
-
-  async handle(ctx: Context, next: Next) {
-    // The recording server has already checked Host. Redirecting to the
-    // configured localhost URL would send visitors to their own computers.
-    if (Env.getBoolean("DETAILED_RECORDING", false)) {
-      return await next();
-    }
-    return await this.#redirect(ctx, next);
-  }
-}
-
-@injectable()
 @controller()
-@use(PageAddress)
+@use(CanonicalHandler)
 export class Controller {
   constructor(
     @inject("canonicalUrl") readonly canonicalUrl: string,
